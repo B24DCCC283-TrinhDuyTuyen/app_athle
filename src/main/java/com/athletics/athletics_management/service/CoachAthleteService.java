@@ -6,6 +6,7 @@ import com.athletics.athletics_management.entity.Role;
 import com.athletics.athletics_management.entity.User;
 import com.athletics.athletics_management.repository.CoachAthleteRepository;
 import com.athletics.athletics_management.repository.UserRepository;
+import com.athletics.athletics_management.exception.ResourceNotFoundException;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -79,7 +80,7 @@ public class CoachAthleteService {
         requireRole(athlete, Role.ATHLETE);
 
         User coach = userRepository.findById(coachId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy HLV."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy HLV."));
 
         requireRole(coach, Role.COACH);
 
@@ -128,8 +129,7 @@ public class CoachAthleteService {
         requireRole(coach, Role.COACH);
 
         CoachAthlete link = coachAthleteRepository.findById(requestId)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Không tìm thấy yêu cầu liên kết."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy yêu cầu liên kết."));
 
         if (!link.getCoach().getId().equals(coach.getId())) {
             throw new IllegalArgumentException(
@@ -153,8 +153,7 @@ public class CoachAthleteService {
 
     private User getUserByUsername(String username) {
         return userRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Không tìm thấy tài khoản."));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản."));
     }
 
     private void requireRole(User user, Role expectedRole) {

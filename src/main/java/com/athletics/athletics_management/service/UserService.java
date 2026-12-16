@@ -3,6 +3,7 @@ package com.athletics.athletics_management.service;
 import com.athletics.athletics_management.entity.Role;
 import com.athletics.athletics_management.entity.User;
 import com.athletics.athletics_management.repository.UserRepository;
+import com.athletics.athletics_management.exception.DuplicateResourceException;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -26,12 +27,10 @@ public class UserService {
             String fullName,
             Role role) {
         if (userRepository.existsByUsername(username)) {
-            throw new IllegalArgumentException(
-                    "Tên đăng nhập đã tồn tại!");
+            throw new DuplicateResourceException("Tên đăng nhập đã tồn tại!");
         }
         if (userRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException(
-                    "Email đã được sử dụng!");
+            throw new DuplicateResourceException("Email đã được sử dụng!");
         }
         User user = new User();
         user.setUsername(username);
