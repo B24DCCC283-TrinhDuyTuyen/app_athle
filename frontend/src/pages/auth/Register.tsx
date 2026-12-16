@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { ApiError } from '../../api/apiClient'
+import { useAuth } from '../../auth/AuthContext'
 import athleteImage from '../../assets/landingpage.jpg'
 import './Auth.css'
 
@@ -27,7 +29,8 @@ function Register() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<FormErrors>({})
   const [formError, setFormError] = useState('')
-  const [successMessage, setSuccessMessage] = useState('')
+  const navigate = useNavigate()
+  const { register } = useAuth()
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const validate = (): FormErrors => {
@@ -60,10 +63,9 @@ function Register() {
     return errors
   }
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setFormError('')
-    setSuccessMessage('')
 
     const errors = validate()
     setFieldErrors(errors)
@@ -74,15 +76,29 @@ function Register() {
     }
 
     setIsSubmitting(true)
-
-    // Giai đoạn 1 mới hoàn thiện giao diện; kết nối API đăng ký Spring Boot ở giai đoạn 2 & 4.
-    window.setTimeout(() => {
+    try {
+      await register({
+        fullName: fullName.trim(),
+        username: username.trim(),
+        email: email.trim(),
+        password,
+        role,
+      })
+      // Đăng ký xong thì chuyển sang trang đăng nhập
+      navigate('/login', { replace: true })
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        // Gắn lỗi trùng vào đúng trường: username hoặc email
+        setFieldErrors((prev) => ({
+          ...prev,
+          username: err.message.includes('Tên đăng nhập') ? err.message : undefined,
+          email: err.message.includes('Email') ? err.message : undefined,
+        }))
+      }
+      setFormError(err instanceof ApiError ? err.message : 'Không thể kết nối tới máy chủ.')
+    } finally {
       setIsSubmitting(false)
-      const roleLabel = role === 'COACH' ? 'Huấn luyện viên' : 'Vận động viên'
-      setSuccessMessage(
-        `Biểu mẫu đăng ký (${roleLabel}) cho "${fullName.trim()}" đã hợp lệ. Kết nối lưu tài khoản vào MySQL sẽ được tích hợp ở giai đoạn tiếp theo.`
-      )
-    }, 350)
+    }
   }
 
   return (
@@ -136,12 +152,6 @@ function Register() {
           {formError && (
             <div className="auth-alert auth-alert-error" role="alert">
               {formError}
-            </div>
-          )}
-
-          {successMessage && (
-            <div className="auth-alert auth-alert-success" role="status">
-              {successMessage}
             </div>
           )}
 

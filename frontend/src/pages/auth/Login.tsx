@@ -1,9 +1,14 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { ApiError } from '../../api/apiClient'
+import { useAuth } from '../../auth/AuthContext'
 import athleteImage from '../../assets/landingpage.jpg'
 import './Auth.css'
 
 function Login() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { login } = useAuth()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -11,7 +16,7 @@ function Login() {
   const [infoMessage, setInfoMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError('')
     setInfoMessage('')
@@ -28,14 +33,16 @@ function Login() {
     }
 
     setIsSubmitting(true)
-
-    // Giai đoạn 1 mới hoàn thiện giao diện; kết nối API xác thực Spring Security ở giai đoạn 3–4.
-    window.setTimeout(() => {
+    try {
+      await login({ username: trimmedUsername, password })
+      // Quay lại trang người dùng định vào trước đó, nếu có
+      const from = (location.state as { from?: string } | null)?.from ?? '/'
+      navigate(from, { replace: true })
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Không thể kết nối tới máy chủ.')
+    } finally {
       setIsSubmitting(false)
-      setInfoMessage(
-        `Đã kiểm tra dữ liệu đăng nhập cho "${trimmedUsername}". Kết nối API Spring Boot sẽ được tích hợp ở giai đoạn xác thực.`
-      )
-    }, 350)
+    }
   }
 
   return (
@@ -139,7 +146,7 @@ function Login() {
             </div>
 
             <button type="submit" className="auth-submit" disabled={isSubmitting}>
-              {isSubmitting ? 'ĐANG KIỂM TRA...' : 'ĐĂNG NHẬP'}
+              {isSubmitting ? 'ĐANG XỬ LÝ...' : 'ĐĂNG NHẬP'}
             </button>
           </form>
 
