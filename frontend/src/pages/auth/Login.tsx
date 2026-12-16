@@ -1,76 +1,159 @@
-import './Login.css'
-function Login() {
-    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-        event.preventDefault()
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import athleteImage from '../../assets/landingpage.jpg'
+import './Auth.css'
 
-        // Sẽ kết nối API đăng nhập Spring Boot ở bước sau.
+function Login() {
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [error, setError] = useState('')
+  const [infoMessage, setInfoMessage] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setError('')
+    setInfoMessage('')
+
+    const trimmedUsername = username.trim()
+    if (!trimmedUsername) {
+      setError('Vui lòng nhập tên đăng nhập.')
+      return
     }
 
-    return (
-        <main className="login-page">
-            <section className="login-content">
-                <div className="login-intro">
-                    <span className="login-label">ATHLETICS MANAGEMENT</span>
+    if (!password) {
+      setError('Vui lòng nhập mật khẩu.')
+      return
+    }
 
-                    <h1>
-                        BUILD YOUR
-                        <br />
-                        <span>LIMITS.</span>
-                    </h1>
+    setIsSubmitting(true)
 
-                    <p>
-                        Nền tảng quản lý và phát triển thành tích
-                        điền kinh dành cho huấn luyện viên và vận động viên.
-                    </p>
+    // Giai đoạn 1 mới hoàn thiện giao diện; kết nối API xác thực Spring Security ở giai đoạn 3–4.
+    window.setTimeout(() => {
+      setIsSubmitting(false)
+      setInfoMessage(
+        `Đã kiểm tra dữ liệu đăng nhập cho "${trimmedUsername}". Kết nối API Spring Boot sẽ được tích hợp ở giai đoạn xác thực.`
+      )
+    }, 350)
+  }
 
-                    <div className="login-tags">
-                        <span>TRAINING</span>
-                        <span>PERFORMANCE</span>
-                        <span>ATHLETICS</span>
-                    </div>
-                </div>
+  return (
+    <main className="auth-stage">
+      <section className="auth-card" aria-label="Đăng nhập hệ thống">
+        <aside className="auth-aside">
+          <img
+            src={athleteImage}
+            alt="Vận động viên điền kinh trên đường chạy"
+            className="auth-aside-bg"
+          />
+          <div className="auth-aside-overlay" />
+          <div className="auth-aside-grain" aria-hidden="true" />
 
-                <div className="login-form-wrapper">
-                    <h2>Đăng nhập</h2>
-                    <p>Chào mừng bạn quay trở lại!</p>
+          <div className="auth-aside-top">
+            <Link to="/" className="auth-brand">
+              ATHLETICS</Link>
+            <Link to="/" className="auth-back-link">
+              TRANG CHỦ
+            </Link>
+          </div>
 
-                    <form onSubmit={handleSubmit}>
-                        <div className="form-group">
-                            <label htmlFor="username">Tên đăng nhập</label>
-                            <input
-                                id="username"
-                                name="username"
-                                type="text"
-                                placeholder="Nhập tên đăng nhập"
-                                autoComplete="username"
-                                required
-                            />
-                        </div>
+          <div className="auth-aside-body">
+            <h1>
+              TRỞ LẠI
+              <br />
+              ĐƯỜNG CHẠY.
+            </h1>
+            <p>
+              Đăng nhập để tiếp tục theo dõi giáo án, kết nối huấn luyện viên – vận động viên và
+              cập nhật thành tích luyện tập.
+            </p>
+          </div>
 
-                        <div className="form-group">
-                            <label htmlFor="password">Mật khẩu</label>
-                            <input
-                                id="password"
-                                name="password"
-                                type="password"
-                                placeholder="Nhập mật khẩu"
-                                autoComplete="current-password"
-                                required
-                            />
-                        </div>
+          <div className="auth-aside-footer">
+            <div className="auth-tags">
+              <span>COACH</span>
+              <span>ATHLETE</span>
+              <span>PERFORMANCE</span>
+            </div>
+          </div>
+        </aside>
 
-                        <button type="submit" className="login-button">
-                            ĐĂNG NHẬP
-                        </button>
-                    </form>
+        <div className="auth-form-panel">
+          <header className="auth-form-header">
+            <h2>Đăng nhập</h2>
+            <p>Sử dụng tên đăng nhập và mật khẩu tài khoản của bạn.</p>
+          </header>
 
-                    <p className="register-link">
-                        Chưa có tài khoản? <a href="/register">Đăng ký ngay</a>
-                    </p>
-                </div>
-            </section>
-        </main>
-    )
+          {error && (
+            <div className="auth-alert auth-alert-error" role="alert">
+              {error}
+            </div>
+          )}
+
+          {infoMessage && (
+            <div className="auth-alert auth-alert-info" role="status">
+              {infoMessage}
+            </div>
+          )}
+
+          <form className="auth-form" onSubmit={handleSubmit} noValidate>
+            <div className="auth-field">
+              <label htmlFor="login-username">Tên đăng nhập</label>
+              <input
+                id="login-username"
+                name="username"
+                type="text"
+                placeholder="Nhập tên đăng nhập"
+                autoComplete="username"
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                disabled={isSubmitting}
+                required
+              />
+            </div>
+
+            <div className="auth-field">
+              <label htmlFor="login-password">Mật khẩu</label>
+              <div className="auth-input-wrap">
+                <input
+                  id="login-password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Nhập mật khẩu"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  disabled={isSubmitting}
+                  required
+                />
+                <button
+                  type="button"
+                  className="auth-toggle-password"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? 'Ẩn' : 'Hiện'}
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" className="auth-submit" disabled={isSubmitting}>
+              {isSubmitting ? 'ĐANG KIỂM TRA...' : 'ĐĂNG NHẬP'}
+            </button>
+          </form>
+
+          <p className="auth-switch">
+            Chưa có tài khoản? <Link to="/register">Đăng ký ngay</Link>
+          </p>
+        </div>
+      </section>
+
+      <footer className="auth-stage-footer">
+        <span>ATHLETICS MANAGEMENT SYSTEM</span>
+      </footer>
+    </main>
+  )
 }
 
 export default Login

@@ -1,0 +1,30 @@
+:root {
+  /* Monochrome Editorial Palette (Trackstate-inspired) */
+  --ts-black: #0a0a0a;
+  --ts-stage: #141414;
+  --ts-surface-dark: #1c1c1c;
+  --ts-white: #ffffff;
+  --ts-offwhite: #e5e5e5;
+  --ts-gray-100: #f2f2f2;
+  --ts-gray-200: #dedede;
+  --ts-gray-400: #8c8c8c;
+  --ts-gray-600: #555555;
+  --ts-border: #1a1a1a;
+  --ts-border-light: #d9d9d9;
+
+  /* Restrained Semantic Colors for Forms & Future Dashboards */
+  --ts-accent: #e5391a;
+  --ts-error: #b91c1c;
+  --ts-error-bg: #fef2f2;
+  --ts-error-border: #fca5a5;
+  --ts-success: #166534;
+  --ts-success-bg: #f0fdf4;
+  --ts-success-border: #86efac;
+  --ts-info: #1e3a8a;
+  --ts-info-bg: #eff6ff;
+  --ts-info-border: #93c5fd;
+
+  /* Typography */
+  --ts-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ts-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}

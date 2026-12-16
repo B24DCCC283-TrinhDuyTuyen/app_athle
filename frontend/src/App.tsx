@@ -1,15 +1,50 @@
-
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
 
 import LandingPage from './pages/home/LandingPage'
 import Login from './pages/auth/Login'
+import Register from './pages/auth/Register'
 
-function RegisterPlaceholder() {
+function NotFoundPage() {
   return (
-    <div style={{ color: 'white', background: '#101820', minHeight: '100vh', padding: '40px' }}>
-      <h1>Đăng ký tài khoản</h1>
-      <p>Trang đăng ký đang được phát triển.</p>
-    </div>
+    <main
+      style={{
+        minHeight: '100vh',
+        backgroundColor: '#141414',
+        color: '#ffffff',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '24px',
+        textAlign: 'center',
+        gap: '16px',
+      }}
+    >
+      <span style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.14em', color: '#e5391a' }}>
+        404 — NOT FOUND
+      </span>
+      <h1 style={{ margin: 0, fontSize: '36px', fontWeight: 900, fontStyle: 'italic' }}>
+        KHÔNG TÌM THẤY TRANG.
+      </h1>
+      <p style={{ margin: 0, color: '#a3a3a3', fontSize: '14px' }}>
+        Đường dẫn bạn truy cập không tồn tại hoặc đã được thay đổi.
+      </p>
+      <Link
+        to="/"
+        style={{
+          marginTop: '8px',
+          padding: '12px 22px',
+          backgroundColor: '#ffffff',
+          color: '#0a0a0a',
+          fontSize: '11px',
+          fontWeight: 800,
+          letterSpacing: '0.08em',
+          textDecoration: 'none',
+        }}
+      >
+        ← VỀ TRANG CHỦ
+      </Link>
+    </main>
   )
 }
 
@@ -19,7 +54,8 @@ function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<RegisterPlaceholder />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   )
