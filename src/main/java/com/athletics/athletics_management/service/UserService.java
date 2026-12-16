@@ -4,6 +4,7 @@ import com.athletics.athletics_management.entity.Role;
 import com.athletics.athletics_management.entity.User;
 import com.athletics.athletics_management.repository.UserRepository;
 import com.athletics.athletics_management.exception.DuplicateResourceException;
+import com.athletics.athletics_management.exception.ResourceNotFoundException;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -40,5 +41,10 @@ public class UserService {
         user.setRole(role);
         user.setEnabled(true);
         return userRepository.save(user);
+    }
+
+    public User findByUsername(String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản."));
     }
 }

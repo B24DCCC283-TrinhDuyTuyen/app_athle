@@ -5,12 +5,13 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.security.core.AuthenticationException;
 
 @RestControllerAdvice(basePackages = "com.athletics.athletics_management.controller.api")
 public class ApiExceptionHandler {
@@ -31,8 +32,9 @@ public class ApiExceptionHandler {
     // 400: lỗi nghiệp vụ chung (ví dụ vai trò không phù hợp)
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, Object>> handleBadRequest(IllegalArgumentException ex) {
+        String message = ex.getMessage() != null ? ex.getMessage() : "Yêu cầu không hợp lệ.";
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(Map.of("message", ex.getMessage()));
+                .body(Map.of("message", message));
     }
 
     // 404: không tìm thấy tài nguyên
@@ -49,9 +51,9 @@ public class ApiExceptionHandler {
                 .body(Map.of("message", ex.getMessage()));
     }
 
-    // 401: sai thông tin đăng nhập
-    @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<Map<String, Object>> handleBadCredentials(BadCredentialsException ex) {
+    // 401: sai thông tin đăng nhập hoặc tài khoản bị khóa
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<Map<String, Object>> handleAuthentication(AuthenticationException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "Tên đăng nhập hoặc mật khẩu không đúng."));
     }
