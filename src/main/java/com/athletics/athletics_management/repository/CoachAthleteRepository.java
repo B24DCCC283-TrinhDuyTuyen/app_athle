@@ -24,4 +24,9 @@ public interface CoachAthleteRepository
 
     boolean existsByCoachAndAthleteAndStatus(
             User coach, User athlete, String status);
+
+    // Spring tự sinh câu SQL "SELECT COUNT(*) ... WHERE coach_id = ? AND status = ?" từ tên hàm
+    long countByCoachAndStatus(User coach, String status);
+
+    long countByAthleteAndStatus(User athlete, String status);
 }
