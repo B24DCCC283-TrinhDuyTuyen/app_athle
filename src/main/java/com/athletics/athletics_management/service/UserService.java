@@ -10,6 +10,7 @@ import java.util.Locale;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UserService {
@@ -51,5 +52,19 @@ public class UserService {
     public User findByUsername(String username) {
         return userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản."));
+    }
+
+    // Chỉ cho sửa họ tên và email. Username, role, mật khẩu không đổi ở đây.
+    @Transactional
+    public User updateProfile(String username, String fullName, String email) {
+        User user = findByUsername(username);
+        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+
+        if (userRepository.existsByEmailAndIdNot(normalizedEmail, user.getId())) {
+            throw new DuplicateResourceException("Email đã được sử dụng!");
+        }
+        user.setFullName(fullName.trim());
+        user.setEmail(normalizedEmail);
+        return userRepository.save(user);
     }
 }

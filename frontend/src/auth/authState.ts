@@ -9,6 +9,8 @@ export interface AuthContextValue {
     login: (payload: LoginPayload) => Promise<User>
     register: (payload: RegisterPayload) => Promise<User>
     logout: () => Promise<void>
+    // Dùng sau khi sửa hồ sơ để header và sidebar hiện tên mới ngay
+    updateUser: (user: User) => void
 }
 
 // Tách khỏi file component để react-refresh hoạt động đúng

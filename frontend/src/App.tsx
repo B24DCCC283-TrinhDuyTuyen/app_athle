@@ -3,6 +3,10 @@ import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
 import LandingPage from './pages/home/LandingPage'
 import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
+import DashboardPage from './pages/dashboard/DashboardPage'
+import ProfilePage from './pages/profile/ProfilePage'
+import AppLayout from './components/layout/AppLayout'
+import ProtectedRoute from './auth/ProtectedRoute'
 import { AuthProvider } from './auth/AuthContext'
 function NotFoundPage() {
   return (
@@ -56,6 +60,19 @@ function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+
+          {/* Mọi trang trong khung app đều yêu cầu đăng nhập */}
+          <Route
+            element={
+              <ProtectedRoute>
+                <AppLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+          </Route>
+
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </AuthProvider>
