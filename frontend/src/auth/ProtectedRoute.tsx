@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import type { Role } from '../api/authApi'
-import { useAuth } from './AuthContext'
+import { useAuth } from './useAuth'
 
 interface ProtectedRouteProps {
     children: ReactNode

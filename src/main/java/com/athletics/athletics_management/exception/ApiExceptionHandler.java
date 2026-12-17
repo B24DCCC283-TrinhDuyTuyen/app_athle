@@ -5,13 +5,13 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.security.core.AuthenticationException;
 
 @RestControllerAdvice(basePackages = "com.athletics.athletics_management.controller.api")
 public class ApiExceptionHandler {
@@ -44,11 +44,19 @@ public class ApiExceptionHandler {
                 .body(Map.of("message", ex.getMessage()));
     }
 
-    // 409: trùng username hoặc email
+    // 409: trùng username hoặc email đã được kiểm tra trước
     @ExceptionHandler(DuplicateResourceException.class)
     public ResponseEntity<Map<String, Object>> handleDuplicate(DuplicateResourceException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Map.of("message", ex.getMessage()));
+    }
+
+    // 409: hai request đăng ký trùng chạy đồng thời, database chặn bằng ràng buộc unique
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleIntegrity(DataIntegrityViolationException ex) {
+        log.warn("Vi phạm ràng buộc dữ liệu: {}", ex.getMostSpecificCause().getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("message", "Tên đăng nhập hoặc email đã tồn tại."));
     }
 
     // 401: sai thông tin đăng nhập hoặc tài khoản bị khóa
