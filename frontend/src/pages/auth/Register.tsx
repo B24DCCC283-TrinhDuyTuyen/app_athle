@@ -1,11 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '../../api/apiClient'
-import { useAuth } from '../../auth/AuthContext'
+import { useAuth } from '../../auth/useAuth'
 import athleteImage from '../../assets/landingpage.jpg'
 import './Auth.css'
-
-type AccountRole = 'ATHLETE' | 'COACH'
 
 interface FormErrors {
   fullName?: string
@@ -19,7 +17,6 @@ const USERNAME_PATTERN = /^[a-zA-Z0-9._-]{3,50}$/
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function Register() {
-  const [role, setRole] = useState<AccountRole>('ATHLETE')
   const [fullName, setFullName] = useState('')
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
@@ -82,7 +79,6 @@ function Register() {
         username: username.trim(),
         email: email.trim(),
         password,
-        role,
       })
       // Đăng ký xong thì chuyển sang trang đăng nhập
       navigate('/login', { replace: true })
@@ -130,14 +126,13 @@ function Register() {
               CHẶNG ĐƯỜNG MỚI.
             </h1>
             <p>
-              Chọn đúng vai trò Huấn luyện viên hoặc Vận động viên để sử dụng không gian làm việc
-              và kết nối huấn luyện chuyên biệt.
+              Tạo tài khoản Vận động viên để nhận lịch tập, gửi yêu cầu liên kết với huấn luyện viên và theo dõi thành tích.
             </p>
           </div>
 
           <div className="auth-aside-footer">
             <div className="auth-tags">
-              <span>{role === 'COACH' ? 'ROLE: COACH' : 'ROLE: ATHLETE'}</span>
+              <span>ROLE: ATHLETE</span>
               <span>TRACK &amp; FIELD</span>
             </div>
           </div>
@@ -146,7 +141,7 @@ function Register() {
         <div className="auth-form-panel">
           <header className="auth-form-header">
             <h2>Đăng ký tài khoản</h2>
-            <p>Chọn vai trò và điền đầy đủ thông tin cá nhân của bạn.</p>
+            <p>Điền đầy đủ thông tin để tạo tài khoản Vận động viên.</p>
           </header>
 
           {formError && (
@@ -156,33 +151,6 @@ function Register() {
           )}
 
           <form className="auth-form" onSubmit={handleSubmit} noValidate>
-            <div className="auth-field">
-              <label>Loại tài khoản</label>
-              <div className="auth-role-grid" role="radiogroup" aria-label="Chọn vai trò">
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={role === 'ATHLETE'}
-                  className={`auth-role-option ${role === 'ATHLETE' ? 'is-selected' : ''}`}
-                  onClick={() => setRole('ATHLETE')}
-                >
-                  <strong>Vận động viên</strong>
-                  <span>Nhận lịch tập, gửi yêu cầu liên kết và theo dõi thành tích.</span>
-                </button>
-
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={role === 'COACH'}
-                  className={`auth-role-option ${role === 'COACH' ? 'is-selected' : ''}`}
-                  onClick={() => setRole('COACH')}
-                >
-                  <strong>Huấn luyện viên</strong>
-                  <span>Quản lý VĐV, xây dựng giáo án và duyệt yêu cầu liên kết.</span>
-                </button>
-              </div>
-            </div>
-
             <div className="auth-field-row">
               <div className={`auth-field ${fieldErrors.fullName ? 'has-error' : ''}`}>
                 <label htmlFor="register-fullName">Họ và tên</label>
@@ -314,7 +282,7 @@ function Register() {
 
       <footer className="auth-stage-footer">
         <span>ATHLETICS MANAGEMENT SYSTEM</span>
-        <span>COACH · ATHLETE · REGISTRATION</span>
+        <span>ATHLETE · REGISTRATION</span>
       </footer>
     </main>
   )

@@ -13,12 +13,12 @@ export interface User {
 }
 
 // Khớp với RegisterRequest ở backend
+// Đăng ký công khai chỉ tạo VĐV, nên không gửi role
 export interface RegisterPayload {
     fullName: string
     username: string
     email: string
     password: string
-    role: Role
 }
 
 // Khớp với LoginRequest ở backend

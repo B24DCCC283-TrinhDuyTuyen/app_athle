@@ -1,30 +1,6 @@
-import {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useMemo,
-    useState,
-    type ReactNode,
-} from 'react'
-import {
-    authApi,
-    type LoginPayload,
-    type RegisterPayload,
-    type User,
-} from '../api/authApi'
-
-type AuthStatus = 'loading' | 'authenticated' | 'anonymous'
-
-interface AuthContextValue {
-    user: User | null
-    status: AuthStatus
-    login: (payload: LoginPayload) => Promise<User>
-    register: (payload: RegisterPayload) => Promise<User>
-    logout: () => Promise<void>
-}
-
-const AuthContext = createContext<AuthContextValue | undefined>(undefined)
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { authApi, type LoginPayload, type RegisterPayload, type User } from '../api/authApi'
+import { AuthContext, type AuthStatus } from './authState'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null)
@@ -65,10 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return me
     }, [])
 
-    const register = useCallback(
-        (payload: RegisterPayload) => authApi.register(payload),
-        []
-    )
+    const register = useCallback((payload: RegisterPayload) => authApi.register(payload), [])
 
     const logout = useCallback(async () => {
         await authApi.logout()
@@ -82,12 +55,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     )
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-}
-
-export function useAuth(): AuthContextValue {
-    const context = useContext(AuthContext)
-    if (!context) {
-        throw new Error('useAuth phải được dùng bên trong AuthProvider')
-    }
-    return context
 }
