@@ -31,6 +31,12 @@ public class CoachAthlete {
     @Column(name = "responded_at")
     private LocalDateTime respondedAt;
 
+    // Ai là người gửi yêu cầu: COACH (HLV mời) hoặc ATHLETE (VĐV gửi).
+    // Bản ghi cũ trước khi có cột này sẽ là NULL, xem effectiveInitiator().
+    @Enumerated(EnumType.STRING)
+    @Column(name = "initiated_by", length = 10)
+    private Role initiatedBy;
+
     public CoachAthlete() {
     }
 
@@ -76,5 +82,18 @@ public class CoachAthlete {
 
     public void setRespondedAt(LocalDateTime respondedAt) {
         this.respondedAt = respondedAt;
+    }
+
+    public Role getInitiatedBy() {
+        return initiatedBy;
+    }
+
+    public void setInitiatedBy(Role initiatedBy) {
+        this.initiatedBy = initiatedBy;
+    }
+
+    // Dữ liệu cũ không có initiated_by đều do VĐV gửi (trước đây chỉ VĐV mới gửi yêu cầu)
+    public Role effectiveInitiator() {
+        return initiatedBy != null ? initiatedBy : Role.ATHLETE;
     }
 }

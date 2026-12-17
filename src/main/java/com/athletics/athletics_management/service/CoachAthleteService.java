@@ -1,6 +1,7 @@
 
 package com.athletics.athletics_management.service;
 
+import com.athletics.athletics_management.dto.LinkResponse;
 import com.athletics.athletics_management.entity.CoachAthlete;
 import com.athletics.athletics_management.entity.Role;
 import com.athletics.athletics_management.entity.User;
@@ -74,6 +75,7 @@ public class CoachAthleteService {
                 .toList();
     }
 
+    // VĐV gửi yêu cầu cho HLV (luồng cũ, Thymeleaf vẫn dùng)
     @Transactional
     public void sendRequest(String athleteUsername, Long coachId) {
         User athlete = getUserByUsername(athleteUsername);
@@ -89,23 +91,103 @@ public class CoachAthleteService {
                     "Tài khoản HLV hiện không hoạt động.");
         }
 
-        var existing = coachAthleteRepository
-                .findByCoachAndAthlete(coach, athlete);
+        openRequest(coach, athlete, Role.ATHLETE);
+    }
+
+    // HLV mời VĐV (luồng mới của giai đoạn 6)
+    @Transactional
+    public void inviteAthlete(String coachUsername, Long athleteId) {
+        User coach = getUserByUsername(coachUsername);
+        requireRole(coach, Role.COACH);
+
+        User athlete = userRepository.findById(athleteId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy VĐV."));
+
+        requireRole(athlete, Role.ATHLETE);
+
+        if (!athlete.isEnabled()) {
+            throw new IllegalArgumentException(
+                    "Tài khoản VĐV hiện không hoạt động.");
+        }
+
+        openRequest(coach, athlete, Role.COACH);
+    }
+
+    // Chấp nhận hoặc từ chối. Chỉ bên KHÔNG phải người gửi mới được trả lời.
+    @Transactional
+    public void respondToRequest(
+            String username, Long requestId, boolean accept) {
+
+        User user = getUserByUsername(username);
+        CoachAthlete link = findLinkForParticipant(user, requestId);
+
+        if (!"PENDING".equals(link.getStatus())) {
+            throw new IllegalArgumentException(
+                    "Yêu cầu này đã được xử lý.");
+        }
+
+        if (link.effectiveInitiator() == roleInLink(user, link)) {
+            throw new IllegalArgumentException(
+                    "Bạn là người gửi yêu cầu này nên không thể tự chấp nhận hoặc từ chối.");
+        }
+
+        link.setStatus(accept ? "ACCEPTED" : "REJECTED");
+        link.setRespondedAt(LocalDateTime.now());
+        coachAthleteRepository.save(link);
+    }
+
+    // Hủy yêu cầu do chính mình gửi (đang chờ) hoặc hủy liên kết đã chấp nhận (cả hai bên đều làm được)
+    @Transactional
+    public void removeLink(String username, Long linkId) {
+        User user = getUserByUsername(username);
+        CoachAthlete link = findLinkForParticipant(user, linkId);
+
+        if ("PENDING".equals(link.getStatus())) {
+            if (link.effectiveInitiator() != roleInLink(user, link)) {
+                throw new IllegalArgumentException(
+                        "Hãy chấp nhận hoặc từ chối lời mời này, không thể hủy.");
+            }
+        } else if (!"ACCEPTED".equals(link.getStatus())) {
+            throw new IllegalArgumentException(
+                    "Chỉ có thể hủy yêu cầu đang chờ hoặc hủy liên kết đã chấp nhận.");
+        }
+
+        coachAthleteRepository.delete(link);
+    }
+
+    // Danh sách mọi liên kết của người đang đăng nhập, dạng DTO an toàn để trả ra API
+    @Transactional(readOnly = true)
+    public List<LinkResponse> listLinksFor(String username) {
+        User user = getUserByUsername(username);
+
+        List<CoachAthlete> links = user.getRole() == Role.COACH
+                ? coachAthleteRepository.findByCoachOrderByRequestedAtDesc(user)
+                : coachAthleteRepository.findByAthleteOrderByRequestedAtDesc(user);
+
+        return links.stream().map(LinkResponse::from).toList();
+    }
+
+    // Tạo yêu cầu mới, hoặc mở lại yêu cầu cũ đã bị từ chối
+    private void openRequest(User coach, User athlete, Role initiator) {
+        var existing = coachAthleteRepository.findByCoachAndAthlete(coach, athlete);
 
         if (existing.isPresent()) {
             CoachAthlete link = existing.get();
 
             if ("PENDING".equals(link.getStatus())) {
                 throw new IllegalArgumentException(
-                        "Bạn đã gửi yêu cầu đến HLV này.");
+                        link.effectiveInitiator() == initiator
+                                ? "Bạn đã gửi yêu cầu này rồi, hãy chờ phản hồi."
+                                : "Bên kia đã gửi yêu cầu cho bạn. Hãy vào mục lời mời để chấp nhận.");
             }
 
             if ("ACCEPTED".equals(link.getStatus())) {
                 throw new IllegalArgumentException(
-                        "Bạn đã liên kết với HLV này.");
+                        "Hai bên đã được liên kết.");
             }
 
             link.setStatus("PENDING");
+            link.setInitiatedBy(initiator);
             link.setRequestedAt(LocalDateTime.now());
             link.setRespondedAt(null);
             coachAthleteRepository.save(link);
@@ -115,40 +197,31 @@ public class CoachAthleteService {
         CoachAthlete link = new CoachAthlete();
         link.setCoach(coach);
         link.setAthlete(athlete);
+        link.setInitiatedBy(initiator);
         link.setStatus("PENDING");
         link.setRequestedAt(LocalDateTime.now());
 
         coachAthleteRepository.save(link);
     }
 
-    @Transactional
-    public void respondToRequest(
-            String coachUsername, Long requestId, boolean accept) {
-
-        User coach = getUserByUsername(coachUsername);
-        requireRole(coach, Role.COACH);
-
-        CoachAthlete link = coachAthleteRepository.findById(requestId)
+    // Lấy liên kết theo id, và chỉ cho phép khi người gọi là một trong hai bên.
+    // Không phải bên liên quan thì trả 404 (không tiết lộ liên kết có tồn tại hay không).
+    private CoachAthlete findLinkForParticipant(User user, Long linkId) {
+        CoachAthlete link = coachAthleteRepository.findById(linkId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy yêu cầu liên kết."));
 
-        if (!link.getCoach().getId().equals(coach.getId())) {
-            throw new IllegalArgumentException(
-                    "Bạn không có quyền xử lý yêu cầu này.");
-        }
+        boolean isParticipant = link.getCoach().getId().equals(user.getId())
+                || link.getAthlete().getId().equals(user.getId());
 
-        if (!"PENDING".equals(link.getStatus())) {
-            throw new IllegalArgumentException(
-                    "Yêu cầu này đã được xử lý.");
+        if (!isParticipant) {
+            throw new ResourceNotFoundException("Không tìm thấy yêu cầu liên kết.");
         }
+        return link;
+    }
 
-        if (accept) {
-            link.setStatus("ACCEPTED");
-        } else {
-            link.setStatus("REJECTED");
-        }
-
-        link.setRespondedAt(LocalDateTime.now());
-        coachAthleteRepository.save(link);
+    // User này đóng vai trò gì trong liên kết này
+    private Role roleInLink(User user, CoachAthlete link) {
+        return link.getCoach().getId().equals(user.getId()) ? Role.COACH : Role.ATHLETE;
     }
 
     private User getUserByUsername(String username) {
