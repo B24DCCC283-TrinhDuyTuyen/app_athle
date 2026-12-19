@@ -1,5 +1,6 @@
 package com.athletics.athletics_management.controller.api;
 
+import com.athletics.athletics_management.dto.CandidateResponse;
 import com.athletics.athletics_management.dto.LinkResponse;
 import com.athletics.athletics_management.dto.LinkUserRequest;
 import com.athletics.athletics_management.service.CoachAthleteService;
@@ -33,6 +34,12 @@ public class CoachAthleteApiController {
     @GetMapping("/links")
     public ResponseEntity<List<LinkResponse>> listLinks(Authentication authentication) {
         return ResponseEntity.ok(coachAthleteService.listLinksFor(authentication.getName()));
+    }
+
+    // Người có thể liên kết với mình (HLV thấy VĐV, VĐV thấy HLV)
+    @GetMapping("/candidates")
+    public ResponseEntity<List<CandidateResponse>> listCandidates(Authentication authentication) {
+        return ResponseEntity.ok(coachAthleteService.listCandidatesFor(authentication.getName()));
     }
 
     // VĐV gửi yêu cầu cho HLV

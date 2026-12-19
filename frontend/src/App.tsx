@@ -5,6 +5,7 @@ import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
 import DashboardPage from './pages/dashboard/DashboardPage'
 import ProfilePage from './pages/profile/ProfilePage'
+import LinksPage from './pages/links/LinksPage'
 import AppLayout from './components/layout/AppLayout'
 import ProtectedRoute from './auth/ProtectedRoute'
 import { AuthProvider } from './auth/AuthContext'
@@ -71,6 +72,7 @@ function App() {
           >
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/links" element={<LinksPage />} />
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />
