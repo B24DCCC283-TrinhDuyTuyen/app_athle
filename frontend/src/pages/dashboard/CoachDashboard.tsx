@@ -1,37 +1,96 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ApiError } from '../../api/apiClient'
+import { linkApi } from '../../api/linkApi'
+import IncomingRequests from '../../components/dashboard/IncomingRequests'
+import StatCard from '../../components/dashboard/StatCard'
 import PeopleList from '../../components/people/PeopleList'
 import { useLinks } from '../../hooks/useLinks'
 import { formatDate } from '../../utils/format'
+import { greetingFor, todayLabel } from '../../utils/greeting'
+import '../../components/dashboard/dashboard.css'
 
-// Tổng quan dành cho HLV: số VĐV đang huấn luyện và các yêu cầu chờ duyệt
+// Tổng quan dành cho HLV
 export default function CoachDashboard({ name }: { name: string }) {
-  const { links, error } = useLinks()
+  const [reloadKey, setReloadKey] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const { links, error } = useLinks(reloadKey)
 
-  if (error) return <p className="dashboard-error">{error}</p>
-  if (!links) return <p className="app-page-sub">Đang tải số liệu...</p>
+  // Chấp nhận hoặc từ chối yêu cầu ngay trên dashboard, rồi tải lại dữ liệu
+  async function respond(linkId: number, accept: boolean) {
+    setBusy(true)
+    setActionError(null)
+    try {
+      if (accept) {
+        await linkApi.accept(linkId)
+      } else {
+        await linkApi.reject(linkId)
+      }
+      setReloadKey((k) => k + 1)
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : 'Không thể kết nối tới máy chủ.')
+    } finally {
+      setBusy(false)
+    }
+  }
 
-  // Chỉ lấy liên kết đã được chấp nhận, hoặc yêu cầu do VĐV gửi và đang chờ HLV trả lời
-  const athletes = links.filter((l) => l.status === 'ACCEPTED')
-  const incoming = links.filter((l) => l.status === 'PENDING' && l.initiatedBy === 'ATHLETE')
+  if (!links && !error) return <p className="app-page-sub">Đang tải...</p>
+
+  const athletes = (links ?? []).filter((l) => l.status === 'ACCEPTED')
+  // Yêu cầu do VĐV gửi, đang chờ HLV trả lời
+  const incoming = (links ?? []).filter((l) => l.status === 'PENDING' && l.initiatedBy === 'ATHLETE')
+  // Lời mời HLV đã gửi, đang chờ VĐV trả lời
+  const sent = (links ?? []).filter((l) => l.status === 'PENDING' && l.initiatedBy === 'COACH')
+
+  const now = new Date()
+  const message = error ?? actionError
 
   return (
     <>
-      <h1 className="app-page-title">Xin chào, {name}</h1>
-      <p className="app-page-sub">Tổng quan các VĐV bạn đang huấn luyện.</p>
+      <header className="dash-greeting">
+        <p className="dash-greeting__date">{todayLabel(now)}</p>
+        <h1 className="dash-greeting__title">
+          {greetingFor(now)}, {name}
+        </h1>
+      </header>
 
-      <div className="stat-grid">
-        <div className="stat-card">
-          <span className="stat-card__value">{athletes.length}</span>
-          <span className="stat-card__label">VĐV đang huấn luyện</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-card__value">{incoming.length}</span>
-          <span className="stat-card__label">Yêu cầu chờ bạn duyệt</span>
-        </div>
+      {message && <p className="dashboard-error">{message}</p>}
+
+      <div className="dash-actions">
+        <Link to="/links" className="dash-action dash-action--primary">
+          Mời hoặc duyệt liên kết
+        </Link>
+        <Link to="/coach/athletes" className="dash-action">
+          Xem VĐV của tôi
+        </Link>
       </div>
 
-      <section className="dashboard-section">
-        <div className="dashboard-section__head">
+      <div className="stat-grid">
+        <StatCard value={athletes.length} label="VĐV đang huấn luyện" />
+        <StatCard value={incoming.length} label="Yêu cầu chờ bạn duyệt" />
+        <StatCard value={sent.length} label="Lời mời đang chờ VĐV" />
+      </div>
+
+      <section className="dash-section">
+        <div className="dash-section__head">
+          <h2>Yêu cầu cần xử lý</h2>
+        </div>
+        <IncomingRequests
+          items={incoming.map((l) => ({
+            id: l.id,
+            name: l.athleteName,
+            meta: `Gửi ngày ${formatDate(l.requestedAt)}`,
+          }))}
+          busy={busy}
+          emptyText="Không có yêu cầu nào đang chờ."
+          onAccept={(id) => respond(id, true)}
+          onReject={(id) => respond(id, false)}
+        />
+      </section>
+
+      <section className="dash-section">
+        <div className="dash-section__head">
           <h2>VĐV gần đây</h2>
           <Link to="/coach/athletes">Xem tất cả</Link>
         </div>
