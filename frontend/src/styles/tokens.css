@@ -1,19 +1,30 @@
 :root {
-  /* Monochrome Editorial Palette (Trackstate-inspired) */
-  --ts-black: #0a0a0a;
-  --ts-stage: #141414;
-  --ts-surface-dark: #1c1c1c;
-  --ts-white: #ffffff;
-  --ts-offwhite: #e5e5e5;
-  --ts-gray-100: #f2f2f2;
-  --ts-gray-200: #dedede;
-  --ts-gray-400: #8c8c8c;
-  --ts-gray-600: #555555;
-  --ts-border: #1a1a1a;
-  --ts-border-light: #d9d9d9;
+  /*
+   * Bảng màu ấm (phong cách Pebble). Tên biến vẫn giữ kiểu cũ (--ts-black, --ts-white...)
+   * để các trang đang dùng không bị lỗi. Ý nghĩa thực tế bây giờ:
+   *   --ts-stage         nền trang
+   *   --ts-black         nền sidebar, chữ trên nút tối
+   *   --ts-surface-dark  nền thẻ và ô nhập
+   *   --ts-white         chữ chính và nền nút chính (xanh rêu đậm)
+   * Sẽ đổi tên cho đúng nghĩa ở một bước sau.
+   */
+  --ts-black: #e7e4da;
+  --ts-stage: #efede7;
+  --ts-surface-dark: #f8f7f3;
+  --ts-white: #3b4438;
+  --ts-offwhite: #2b3327;
+  --ts-gray-100: #e7e4da;
+  --ts-gray-200: #d8d2c6;
+  --ts-gray-400: #6b7166;
+  --ts-gray-600: #8e9285;
+  --ts-border: #d8d2c6;
+  --ts-border-light: #c9c3b6;
 
-  /* Restrained Semantic Colors for Forms & Future Dashboards */
-  --ts-accent: #e5391a;
+  /* Màu nhấn */
+  --ts-accent: #c2410c;
+  --ts-accent-fill: #ff8a5b;
+
+  /* Màu trạng thái */
   --ts-error: #b91c1c;
   --ts-error-bg: #fef2f2;
   --ts-error-border: #fca5a5;
@@ -24,7 +35,12 @@
   --ts-info-bg: #eff6ff;
   --ts-info-border: #93c5fd;
 
-  /* Typography */
+  /* Bo góc và bóng nhẹ */
+  --ts-radius: 12px;
+  --ts-radius-sm: 8px;
+  --ts-shadow-soft: 0 8px 24px rgba(59, 68, 56, 0.10);
+
+  /* Chữ */
   --ts-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --ts-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 }
