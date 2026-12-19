@@ -13,12 +13,16 @@ const NAV_ITEMS: Record<Role, { to: string; label: string }[]> = {
     COACH: [
         { to: '/dashboard', label: 'Tổng quan' },
         { to: '/coach/athletes', label: 'VĐV của tôi' },
+        { to: '/training', label: 'Kế hoạch tập' },
+        { to: '/coach/performance', label: 'Thành tích VĐV' },
         { to: '/links', label: 'Liên kết' },
         { to: '/profile', label: 'Hồ sơ cá nhân' },
     ],
     ATHLETE: [
         { to: '/dashboard', label: 'Tổng quan' },
         { to: '/athlete/coaches', label: 'HLV của tôi' },
+        { to: '/training', label: 'Kế hoạch tập' },
+        { to: '/performance', label: 'Thành tích' },
         { to: '/links', label: 'Liên kết' },
         { to: '/profile', label: 'Hồ sơ cá nhân' },
     ],
