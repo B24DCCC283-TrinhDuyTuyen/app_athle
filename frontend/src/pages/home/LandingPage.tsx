@@ -235,15 +235,15 @@ function LandingPage() {
           <div className="ts-hero-body">
             <div className="ts-event-meta">
               <p className="ts-event-date">
-                COACH &amp; ATHLETE
+                HLV &amp; VĐV
                 <br />
-                PLATFORM
+                NỀN TẢNG ĐIỀN KINH
               </p>
               <p className="ts-event-cities">GIÁO ÁN · BUỔI TẬP · THÀNH TÍCH</p>
             </div>
 
             <div className="ts-headline-block">
-              <h1 className="ts-headline">THE TRACK BEGINS</h1>
+              <h1 className="ts-headline">Bắt đầu từ đường chạy</h1>
               <p className="ts-subcopy">
                 Nền tảng quản lý và phát triển thành tích điền kinh.
                 <br />
@@ -384,9 +384,9 @@ function LandingPage() {
           <div className="ts-footer-col">
             <h3 className="ts-footer-heading">HỆ THỐNG</h3>
             <ul className="ts-footer-meta">
-              <li>Athletics Management</li>
-              <li>Coach &amp; Athlete Platform</li>
-              <li>Track &amp; Field · 2026</li>
+              <li>Quản lý điền kinh</li>
+              <li>Nền tảng HLV &amp; VĐV</li>
+              <li>Điền kinh · 2026</li>
               <li>
                 <a href="#top" className="ts-footer-top">
                   ↑ LÊN ĐẦU TRANG
@@ -397,9 +397,9 @@ function LandingPage() {
         </div>
 
         <div className="ts-stage-footer">
-          <span>ATHLETICS MANAGEMENT</span>
-          <span>TRACK &amp; FIELD SYSTEM</span>
-          <span>© 2026 EDITION</span>
+          <span>QUẢN LÝ ĐIỀN KINH</span>
+          <span>HỆ THỐNG HLV &amp; VĐV</span>
+          <span>© 2026</span>
         </div>
       </footer>
 
@@ -414,8 +414,8 @@ function LandingPage() {
           <div className="ts-modal" onClick={(e) => e.stopPropagation()}>
             <div className="ts-modal-header">
               <span className="ts-modal-kicker">
-                {activeModal === 'overview' && 'SYSTEM OVERVIEW'}
-                {activeModal === 'roles' && 'COACH & ATHLETE ROLES'}
+                {activeModal === 'overview' && 'TỔNG QUAN HỆ THỐNG'}
+                {activeModal === 'roles' && 'VAI TRÒ HLV & VĐV'}
                 {activeModal === 'spotlight' && selectedSpotlight?.kicker}
               </span>
               <button
