@@ -1,0 +1,112 @@
+.links-section {
+  margin-bottom: 32px;
+}
+
+.links-section__title {
+  margin: 0 0 12px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--ts-accent);
+  text-transform: uppercase;
+}
+
+.links-form {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  max-width: 640px;
+}
+
+.links-form select {
+  flex: 1;
+  min-width: 240px;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: var(--ts-white);
+  background-color: var(--ts-surface-dark);
+  border: 1px solid var(--ts-border);
+}
+
+.links-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  max-width: 640px;
+  padding: 14px 16px;
+  background-color: var(--ts-surface-dark);
+  border: 1px solid var(--ts-border);
+  margin-bottom: 8px;
+}
+
+.links-row__info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.links-row__name {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.links-row__meta {
+  font-size: 12px;
+  color: var(--ts-gray-400);
+}
+
+.links-row__actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.links-button {
+  padding: 10px 16px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--ts-white);
+  background-color: transparent;
+  border: 1px solid var(--ts-border);
+  cursor: pointer;
+}
+
+.links-button--primary {
+  color: var(--ts-black);
+  background-color: var(--ts-white);
+  border-color: var(--ts-white);
+}
+
+.links-button:disabled,
+.links-form select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.links-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ts-gray-600);
+}
+
+.links-message {
+  max-width: 640px;
+  margin: 0 0 20px;
+  padding: 10px 12px;
+  font-size: 13px;
+  border: 1px solid;
+}
+
+.links-message--error {
+  color: var(--ts-error);
+  background-color: var(--ts-error-bg);
+  border-color: var(--ts-error-border);
+}
+
+.links-message--success {
+  color: var(--ts-success);
+  background-color: var(--ts-success-bg);
+  border-color: var(--ts-success-border);
+}

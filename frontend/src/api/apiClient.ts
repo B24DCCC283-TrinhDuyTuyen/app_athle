@@ -47,10 +47,8 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
         throw new ApiError(response.status, data?.message ?? `Lỗi ${response.status}`)
     }
 
-    // 204 No Content không có body, không được gọi response.json()
-    if (response.status === 204) {
-        return undefined as T
-    }
-
-    return (await response.json()) as T
+    // Response rỗng (204, hoặc 201 không có body) không được gọi response.json().
+    // Đọc text trước, rồi parse nếu có nội dung.
+    const text = await response.text()
+    return (text ? JSON.parse(text) : undefined) as T
 }

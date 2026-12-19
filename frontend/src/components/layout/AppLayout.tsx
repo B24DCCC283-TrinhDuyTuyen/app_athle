@@ -26,6 +26,9 @@ export default function AppLayout() {
                     <NavLink to="/dashboard" className="app-sidebar__link">
                         Tổng quan
                     </NavLink>
+                    <NavLink to="/links" className="app-sidebar__link">
+                        Liên kết
+                    </NavLink>
                     <NavLink to="/profile" className="app-sidebar__link">
                         Hồ sơ cá nhân
                     </NavLink>

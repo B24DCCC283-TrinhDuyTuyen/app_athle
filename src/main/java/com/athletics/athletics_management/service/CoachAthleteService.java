@@ -1,6 +1,7 @@
 
 package com.athletics.athletics_management.service;
 
+import com.athletics.athletics_management.dto.CandidateResponse;
 import com.athletics.athletics_management.dto.LinkResponse;
 import com.athletics.athletics_management.entity.CoachAthlete;
 import com.athletics.athletics_management.entity.Role;
@@ -165,6 +166,20 @@ public class CoachAthleteService {
                 : coachAthleteRepository.findByAthleteOrderByRequestedAtDesc(user);
 
         return links.stream().map(LinkResponse::from).toList();
+    }
+
+    // Danh sách người có thể liên kết: HLV thấy VĐV, VĐV thấy HLV. Chỉ trả id, tên đăng nhập và họ tên.
+    @Transactional(readOnly = true)
+    public List<CandidateResponse> listCandidatesFor(String username) {
+        User me = getUserByUsername(username);
+        Role target = me.getRole() == Role.COACH ? Role.ATHLETE : Role.COACH;
+
+        return userRepository.findAll().stream()
+                .filter(u -> u.getRole() == target)
+                .filter(User::isEnabled)
+                .filter(u -> !u.getId().equals(me.getId()))
+                .map(CandidateResponse::from)
+                .toList();
     }
 
     // Tạo yêu cầu mới, hoặc mở lại yêu cầu cũ đã bị từ chối
