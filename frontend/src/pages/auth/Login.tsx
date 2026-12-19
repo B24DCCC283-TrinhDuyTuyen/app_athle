@@ -36,7 +36,7 @@ function Login() {
     try {
       await login({ username: trimmedUsername, password })
       // Quay lại trang người dùng định vào trước đó, nếu có
-      const from = (location.state as { from?: string } | null)?.from ?? '/'
+      const from = (location.state as { from?: string } | null)?.from ?? '/dashboard'
       navigate(from, { replace: true })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Không thể kết nối tới máy chủ.')

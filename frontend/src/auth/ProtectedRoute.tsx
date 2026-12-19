@@ -24,7 +24,7 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
 
     // Đã đăng nhập nhưng sai vai trò: về trang chủ
     if (allowedRoles && !allowedRoles.includes(user.role)) {
-        return <Navigate to="/" replace />
+        return <Navigate to="/dashboard" replace />
     }
 
     return <>{children}</>
