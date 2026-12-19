@@ -50,3 +50,21 @@ a {
   outline: 2px solid var(--ts-accent);
   outline-offset: 2px;
 }
+
+/* Bo góc chung cho nút và ô nhập, đồng bộ với phong cách ấm */
+button,
+input,
+select,
+textarea {
+  border-radius: var(--ts-radius-sm);
+}
+
+/* Bo góc chung cho các khung nội dung */
+.stat-card,
+.people-row,
+.links-row,
+.dashboard-error,
+.links-message,
+.profile-message {
+  border-radius: var(--ts-radius);
+}

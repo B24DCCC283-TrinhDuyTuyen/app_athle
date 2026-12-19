@@ -1,4 +1,4 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 
 import LandingPage from './pages/home/LandingPage'
 import Login from './pages/auth/Login'
@@ -11,49 +11,7 @@ import CoachesPage from './pages/athlete/CoachesPage'
 import AppLayout from './components/layout/AppLayout'
 import ProtectedRoute from './auth/ProtectedRoute'
 import { AuthProvider } from './auth/AuthContext'
-function NotFoundPage() {
-  return (
-    <main
-      style={{
-        minHeight: '100vh',
-        backgroundColor: '#141414',
-        color: '#ffffff',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '24px',
-        textAlign: 'center',
-        gap: '16px',
-      }}
-    >
-      <span style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.14em', color: '#e5391a' }}>
-        404 — NOT FOUND
-      </span>
-      <h1 style={{ margin: 0, fontSize: '36px', fontWeight: 900, fontStyle: 'italic' }}>
-        KHÔNG TÌM THẤY TRANG.
-      </h1>
-      <p style={{ margin: 0, color: '#a3a3a3', fontSize: '14px' }}>
-        Đường dẫn bạn truy cập không tồn tại hoặc đã được thay đổi.
-      </p>
-      <Link
-        to="/"
-        style={{
-          marginTop: '8px',
-          padding: '12px 22px',
-          backgroundColor: '#ffffff',
-          color: '#0a0a0a',
-          fontSize: '11px',
-          fontWeight: 800,
-          letterSpacing: '0.08em',
-          textDecoration: 'none',
-        }}
-      >
-        ← VỀ TRANG CHỦ
-      </Link>
-    </main>
-  )
-}
+import NotFoundPage from './pages/NotFoundPage'
 
 function App() {
   return (
