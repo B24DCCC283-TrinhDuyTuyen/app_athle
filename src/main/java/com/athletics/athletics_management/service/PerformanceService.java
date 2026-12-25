@@ -36,12 +36,31 @@ public class PerformanceService {
         this.userRepository = userRepository;
     }
 
-    // Chỉ VĐV mới ghi thành tích của chính mình
+    // VĐV chưa có HLV nào (tự tập) tự ghi thành tích của mình.
+    // Nếu đã có HLV theo dõi thì HLV ghi, VĐV không được tự ghi.
     @Transactional
-    public RecordResponse createRecord(String athleteUsername, CreateRecordRequest request) {
+    public RecordResponse createSelfRecord(String athleteUsername, CreateRecordRequest request) {
         User athlete = getUserByUsername(athleteUsername);
         requireRole(athlete, Role.ATHLETE);
 
+        if (coachAthleteRepository.countByAthleteAndStatus(athlete, "ACCEPTED") > 0) {
+            throw new IllegalArgumentException(
+                    "Bạn đang có HLV theo dõi nên thành tích sẽ do HLV ghi lại.");
+        }
+
+        return saveRecord(athlete, request);
+    }
+
+    // HLV ghi thành tích cho VĐV đã được chấp nhận liên kết
+    @Transactional
+    public RecordResponse createRecordForAthlete(
+            String coachUsername, Long athleteId, CreateRecordRequest request) {
+
+        User athlete = loadLinkedAthlete(coachUsername, athleteId);
+        return saveRecord(athlete, request);
+    }
+
+    private RecordResponse saveRecord(User athlete, CreateRecordRequest request) {
         PerformanceRecord record = new PerformanceRecord();
         record.setAthlete(athlete);
         record.setEvent(request.event());

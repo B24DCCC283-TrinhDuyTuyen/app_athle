@@ -29,13 +29,25 @@ public class PerformanceApiController {
         this.performanceService = performanceService;
     }
 
-    // VĐV ghi thành tích của chính mình
+    // VĐV chưa có HLV tự ghi thành tích của mình
     @PostMapping("/records")
-    public ResponseEntity<RecordResponse> createRecord(
+    public ResponseEntity<RecordResponse> createSelfRecord(
             @Valid @RequestBody CreateRecordRequest request,
             Authentication authentication) {
 
-        RecordResponse record = performanceService.createRecord(authentication.getName(), request);
+        RecordResponse record = performanceService.createSelfRecord(authentication.getName(), request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(record);
+    }
+
+    // HLV ghi thành tích cho VĐV đã liên kết với mình
+    @PostMapping("/athletes/{athleteId}/records")
+    public ResponseEntity<RecordResponse> createRecordForAthlete(
+            @PathVariable Long athleteId,
+            @Valid @RequestBody CreateRecordRequest request,
+            Authentication authentication) {
+
+        RecordResponse record = performanceService.createRecordForAthlete(
+                authentication.getName(), athleteId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(record);
     }
 

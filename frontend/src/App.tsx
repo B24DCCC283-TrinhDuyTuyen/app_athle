@@ -8,6 +8,9 @@ import ProfilePage from './pages/profile/ProfilePage'
 import LinksPage from './pages/links/LinksPage'
 import AthletesPage from './pages/coach/AthletesPage'
 import CoachesPage from './pages/athlete/CoachesPage'
+import PlansPage from './pages/training/PlansPage'
+import PlanDetailPage from './pages/training/PlanDetailPage'
+import PerformancePage from './pages/performance/PerformancePage'
 import AppLayout from './components/layout/AppLayout'
 import ProtectedRoute from './auth/ProtectedRoute'
 import { AuthProvider } from './auth/AuthContext'
@@ -50,6 +53,28 @@ function App() {
               element={
                 <ProtectedRoute allowedRoles={['ATHLETE']}>
                   <CoachesPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Kế hoạch tập: HLV lập và theo dõi, VĐV xem và đánh dấu buổi tập */}
+            <Route path="/training" element={<PlansPage />} />
+            <Route path="/training/:planId" element={<PlanDetailPage />} />
+
+            {/* Thành tích: VĐV ghi của mình, HLV xem của VĐV đã liên kết */}
+            <Route
+              path="/performance"
+              element={
+                <ProtectedRoute allowedRoles={['ATHLETE']}>
+                  <PerformancePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/coach/performance"
+              element={
+                <ProtectedRoute allowedRoles={['COACH']}>
+                  <PerformancePage />
                 </ProtectedRoute>
               }
             />
