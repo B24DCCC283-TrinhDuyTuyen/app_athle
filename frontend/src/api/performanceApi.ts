@@ -49,8 +49,16 @@ export interface CreateRecordInput {
 const json = (body: unknown) => JSON.stringify(body)
 
 export const performanceApi = {
+  // VĐV chưa có HLV tự ghi thành tích của mình
   createRecord: (input: CreateRecordInput) =>
     apiFetch<PerformanceRecord>('/api/performance/records', {
+      method: 'POST',
+      body: json(input),
+    }),
+
+  // HLV ghi thành tích cho VĐV đã liên kết
+  createRecordForAthlete: (athleteId: number, input: CreateRecordInput) =>
+    apiFetch<PerformanceRecord>(`/api/performance/athletes/${athleteId}/records`, {
       method: 'POST',
       body: json(input),
     }),

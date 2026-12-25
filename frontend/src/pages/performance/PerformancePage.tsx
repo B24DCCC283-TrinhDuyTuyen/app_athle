@@ -22,6 +22,8 @@ export default function PerformancePage() {
   const isCoach = user?.role === 'COACH'
 
   const [athletes, setAthletes] = useState<{ id: number; name: string }[]>([])
+  // VĐV: đã có HLV theo dõi hay chưa. Có thì HLV ghi thành tích, không thì VĐV tự ghi.
+  const [hasCoach, setHasCoach] = useState(false)
   const [athleteId, setAthleteId] = useState('')
   const [records, setRecords] = useState<PerformanceRecord[]>([])
   const [pbs, setPbs] = useState<PersonalBest[]>([])
@@ -39,20 +41,20 @@ export default function PerformancePage() {
   const [kind, setKind] = useState<RecordKind>('TRAINING')
   const [note, setNote] = useState('')
 
-  // HLV: danh sách VĐV đã liên kết để chọn
+  // Liên kết đã chấp nhận: HLV dùng để chọn VĐV, VĐV dùng để biết mình có HLV hay chưa
   useEffect(() => {
-    if (!isCoach) return
     let cancelled = false
 
     linkApi
       .list()
       .then((data: Link[]) => {
         if (cancelled) return
-        setAthletes(
-          data
-            .filter((l) => l.status === 'ACCEPTED')
-            .map((l) => ({ id: l.athleteId, name: l.athleteName })),
-        )
+        const accepted = data.filter((l) => l.status === 'ACCEPTED')
+        if (isCoach) {
+          setAthletes(accepted.map((l) => ({ id: l.athleteId, name: l.athleteName })))
+        } else {
+          setHasCoach(accepted.length > 0)
+        }
       })
       .catch((err) => {
         if (!cancelled) setError(errorMessage(err))
@@ -108,6 +110,11 @@ export default function PerformancePage() {
   async function handleCreate(e: FormEvent) {
     e.preventDefault()
 
+    if (isCoach && !athleteId) {
+      setError('Hãy chọn VĐV trước khi ghi thành tích.')
+      return
+    }
+
     const timeMillis = parseTime(time)
     if (timeMillis === null) {
       setError('Thời gian không hợp lệ. Ví dụ: 02:15.30 hoặc 15.30.')
@@ -122,13 +129,18 @@ export default function PerformancePage() {
     setError(null)
     setSuccess(null)
     try {
-      await performanceApi.createRecord({
+      const input = {
         event,
         timeMillis,
         recordedDate,
         kind,
         note: note.trim() || undefined,
-      })
+      }
+      if (isCoach) {
+        await performanceApi.createRecordForAthlete(Number(athleteId), input)
+      } else {
+        await performanceApi.createRecord(input)
+      }
       setSuccess('Đã ghi thành tích.')
       setTime('')
       setNote('')
@@ -141,6 +153,8 @@ export default function PerformancePage() {
   }
 
   const showingData = !isCoach || athleteId !== ''
+  // HLV ghi khi đã chọn VĐV; VĐV chỉ ghi khi chưa có HLV
+  const canRecord = isCoach ? athleteId !== '' : !hasCoach
   const eventLabel = (value: RaceEvent) => EVENT_OPTIONS.find((o) => o.value === value)?.label ?? value
 
   return (
@@ -173,9 +187,17 @@ export default function PerformancePage() {
         </section>
       )}
 
-      {!isCoach && (
+      {!isCoach && hasCoach && (
         <section className="tr-section">
-          <h2 className="tr-section__title">Ghi thành tích mới</h2>
+          <p className="tr-empty">
+            Bạn đang có HLV theo dõi, nên thành tích sẽ do HLV ghi lại. Bạn vẫn xem được toàn bộ thành tích ở bên dưới.
+          </p>
+        </section>
+      )}
+
+      {canRecord && (
+        <section className="tr-section">
+          <h2 className="tr-section__title">{isCoach ? 'Ghi thành tích cho VĐV' : 'Ghi thành tích mới'}</h2>
           <form className="tr-form" onSubmit={handleCreate}>
             <label>
               Nội dung
