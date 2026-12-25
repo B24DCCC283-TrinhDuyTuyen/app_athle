@@ -4,6 +4,7 @@ import { ApiError } from '../../api/apiClient'
 import { linkApi } from '../../api/linkApi'
 import IncomingRequests from '../../components/dashboard/IncomingRequests'
 import StatCard from '../../components/dashboard/StatCard'
+import TrainingStats from '../../components/dashboard/TrainingStats'
 import PeopleList from '../../components/people/PeopleList'
 import { useLinks } from '../../hooks/useLinks'
 import { formatDate } from '../../utils/format'
@@ -71,6 +72,8 @@ export default function AthleteDashboard({ name }: { name: string }) {
         <StatCard value={invitations.length} label="Lời mời chờ bạn trả lời" />
         <StatCard value={sent.length} label="Yêu cầu đang chờ HLV" />
       </div>
+
+      <TrainingStats isCoach={false} />
 
       <section className="dash-section">
         <div className="dash-section__head">
