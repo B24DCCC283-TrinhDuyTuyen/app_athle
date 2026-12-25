@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import {
   EVENT_OPTIONS,
@@ -24,7 +25,9 @@ export default function PerformancePage() {
   const [athletes, setAthletes] = useState<{ id: number; name: string }[]>([])
   // VĐV: đã có HLV theo dõi hay chưa. Có thì HLV ghi thành tích, không thì VĐV tự ghi.
   const [hasCoach, setHasCoach] = useState(false)
-  const [athleteId, setAthleteId] = useState('')
+  // Mở từ trang "VĐV của tôi" thì có ?athlete=<id> để chọn sẵn VĐV đó
+  const [searchParams] = useSearchParams()
+  const [athleteId, setAthleteId] = useState(() => searchParams.get('athlete') ?? '')
   const [records, setRecords] = useState<PerformanceRecord[]>([])
   const [pbs, setPbs] = useState<PersonalBest[]>([])
   const [chartEvent, setChartEvent] = useState<RaceEvent>('M100')

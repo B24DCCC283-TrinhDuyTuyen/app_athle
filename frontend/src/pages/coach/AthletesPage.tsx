@@ -27,6 +27,21 @@ export default function AthletesPage() {
         }))}
         emptyText="Chưa có VĐV nào."
       />
+
+      {athletes.length > 0 && (
+        <section className="dash-section">
+          <div className="dash-section__head">
+            <h2>Xem thành tích</h2>
+          </div>
+          <div className="dash-actions">
+            {athletes.map((l) => (
+              <Link key={l.id} to={`/coach/performance?athlete=${l.athleteId}`} className="dash-action">
+                Thành tích · {l.athleteName}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </>
   )
 }
