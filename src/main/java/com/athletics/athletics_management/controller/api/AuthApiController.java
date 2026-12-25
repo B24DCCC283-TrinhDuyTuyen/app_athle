@@ -5,6 +5,7 @@ import com.athletics.athletics_management.dto.RegisterRequest;
 import com.athletics.athletics_management.dto.UserResponse;
 import com.athletics.athletics_management.entity.Role;
 import com.athletics.athletics_management.entity.User;
+import com.athletics.athletics_management.service.LoginAttemptService;
 import com.athletics.athletics_management.service.UserService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -14,6 +15,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
@@ -34,13 +36,16 @@ public class AuthApiController {
     private final UserService userService;
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
+    private final LoginAttemptService loginAttemptService;
 
     public AuthApiController(UserService userService,
             AuthenticationManager authenticationManager,
-            SecurityContextRepository securityContextRepository) {
+            SecurityContextRepository securityContextRepository,
+            LoginAttemptService loginAttemptService) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
+        this.loginAttemptService = loginAttemptService;
     }
 
     // Ép Spring tạo cookie XSRF-TOKEN để React đọc được
@@ -71,9 +76,21 @@ public class AuthApiController {
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
 
-        Authentication authentication = authenticationManager.authenticate(
-                UsernamePasswordAuthenticationToken.unauthenticated(
-                        request.username(), request.password()));
+        String ip = httpRequest.getRemoteAddr();
+
+        // Đang bị khóa thì không xác thực nữa
+        loginAttemptService.checkAllowed(request.username(), ip);
+
+        Authentication authentication;
+        try {
+            authentication = authenticationManager.authenticate(
+                    UsernamePasswordAuthenticationToken.unauthenticated(
+                            request.username(), request.password()));
+        } catch (AuthenticationException ex) {
+            loginAttemptService.recordFailure(request.username(), ip);
+            throw ex;
+        }
+        loginAttemptService.recordSuccess(request.username());
 
         // Chống session fixation: đổi session ID nếu đã có session trước khi đăng nhập
         if (httpRequest.getSession(false) != null) {
