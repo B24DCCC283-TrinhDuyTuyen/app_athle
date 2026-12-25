@@ -66,6 +66,13 @@ public class ApiExceptionHandler {
                 .body(Map.of("message", "Tên đăng nhập hoặc mật khẩu không đúng."));
     }
 
+    // 429: đăng nhập sai quá nhiều lần, đang bị tạm khóa
+    @ExceptionHandler(TooManyLoginAttemptsException.class)
+    public ResponseEntity<Map<String, Object>> handleTooManyAttempts(TooManyLoginAttemptsException ex) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(Map.of("message", ex.getMessage()));
+    }
+
     // 500: lỗi không lường trước, chỉ ghi log, không lộ chi tiết ra client
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleUnexpected(Exception ex) {
