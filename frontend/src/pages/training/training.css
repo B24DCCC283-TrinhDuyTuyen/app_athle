@@ -120,6 +120,11 @@
   border-color: var(--ts-gray-400);
 }
 
+.tr-card--active {
+  border-color: var(--ts-accent);
+  box-shadow: inset 3px 0 0 var(--ts-accent);
+}
+
 .tr-card__title {
   font-weight: 600;
   color: var(--ts-white);

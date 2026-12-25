@@ -5,8 +5,15 @@
   color: var(--ts-white);
 }
 
+/* Sidebar luôn cố định ở bên trái và có chiều cao bằng màn hình,
+   nên nút đăng xuất ở cuối luôn nằm ở góc dưới, kể cả khi nội dung trang rất dài */
 .app-sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
   width: 240px;
+  height: 100vh;
+  overflow-y: auto;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -108,6 +115,8 @@
 
   .app-sidebar {
     width: 100%;
+    height: auto;
+    position: static;
   }
 
   .app-content {
