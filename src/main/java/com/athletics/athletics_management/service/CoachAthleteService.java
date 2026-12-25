@@ -76,7 +76,7 @@ public class CoachAthleteService {
                 .toList();
     }
 
-    // VĐV gửi yêu cầu cho HLV (luồng cũ, Thymeleaf vẫn dùng)
+    // VĐV gửi yêu cầu cho HLV
     @Transactional
     public void sendRequest(String athleteUsername, Long coachId) {
         User athlete = getUserByUsername(athleteUsername);

@@ -66,7 +66,6 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 // ===== PHẦN B: CSRF cho React =====
                 // Token được lưu vào cookie XSRF-TOKEN để JavaScript đọc được.
-                // Các form Thymeleaf vẫn được bảo vệ, chỉ đổi cách lưu token.
                 .csrf(csrf -> {
                     CsrfTokenRequestAttributeHandler requestHandler = new CsrfTokenRequestAttributeHandler();
                     requestHandler.setCsrfRequestAttributeName(null);
@@ -74,36 +73,20 @@ public class SecurityConfig {
                             .csrfTokenRequestHandler(requestHandler);
                 })
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/register", "/login").permitAll()
                         .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/csrf").permitAll()
-                        .requestMatchers("/coach/**").hasRole("COACH")
-                        .requestMatchers("/athlete/**").hasRole("ATHLETE")
                         .anyRequest().authenticated())
-                // ===== PHẦN C: trả JSON cho /api/** thay vì redirect =====
+                // Backend chỉ trả API JSON. Giao diện do React đảm nhận, nên không redirect hay render trang nào.
                 .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint((request, response, authException) -> {
-                            if (request.getRequestURI().startsWith("/api/")) {
+                        .authenticationEntryPoint((request, response, authException) ->
                                 writeJsonError(response, HttpServletResponse.SC_UNAUTHORIZED,
-                                        "Chưa đăng nhập hoặc phiên đã hết hạn.");
-                            } else {
-                                response.sendRedirect("/login");
-                            }
-                        })
-                        .accessDeniedHandler((request, response, accessDeniedException) -> {
-                            if (request.getRequestURI().startsWith("/api/")) {
+                                        "Chưa đăng nhập hoặc phiên đã hết hạn."))
+                        .accessDeniedHandler((request, response, accessDeniedException) ->
                                 writeJsonError(response, HttpServletResponse.SC_FORBIDDEN,
-                                        "Bạn không có quyền thực hiện thao tác này.");
-                            } else {
-                                response.sendError(HttpServletResponse.SC_FORBIDDEN);
-                            }
-                        }))
-                .formLogin(form -> form
-                        .loginPage("/login")
-                        .defaultSuccessUrl("/", true)
-                        .permitAll())
+                                        "Bạn không có quyền thực hiện thao tác này.")))
+                // Đăng xuất qua /api/auth/logout. Endpoint /logout mặc định chỉ trả 204.
                 .logout(logout -> logout
-                        .logoutSuccessUrl("/login?logout")
-                        .permitAll());
+                        .logoutSuccessHandler((request, response, authentication) ->
+                                response.setStatus(HttpServletResponse.SC_NO_CONTENT)));
         return http.build();
     }
 
